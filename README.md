@@ -18,7 +18,7 @@ My personal portfolio, styled like a scrapbook on graph paper. Live at **https:/
 
 ## Adding my photo
 
-Drop a square photo named `me.jpg` next to `index.html`. The polaroid shows it automatically; without it, a drawn placeholder appears.
+The polaroid shows `me.jpeg`, cropped to a square around the face. Replace that file to change the photo; if it's missing, a drawn placeholder appears.
 
 ## Run locally
 
