@@ -1,26 +1,28 @@
-# anurag@outr:~/portfolio
+# Anurag Choudhury · portfolio
 
-My personal portfolio, styled as a terminal. Live at **https://personal-portfolio-swart-pi-92.vercel.app**.
-
-The look is inspired by [billpwchan/profile-terminal](https://github.com/billpwchan/profile-terminal): one panel grid, one monospace face (IBM Plex Mono), an amber accent and a ticker tape.
+My personal portfolio, styled like a scrapbook on graph paper. Live at **https://personal-portfolio-swart-pi-92.vercel.app**.
 
 ## What's on it
 
-- **Hero:** my name as block ASCII art next to an animated ASCII Earth with an orbiting satellite. Every few seconds the satellite's telemetry readout flags a drift, a nod to SatPred.
-- **F1 WORK:** four featured builds, each with a small chart drawn from numbers in its README:
-  - [SQL Data Warehouse](https://github.com/anurag-23werty/sql-data-warehouse-project): PostgreSQL medallion warehouse with a [live dashboard](https://sql-data-analytics-project.vercel.app/)
-  - [SatPred / sathealth](https://github.com/anurag-23werty/SatPred): explainable satellite health monitoring on NASA SMAP/MSL telemetry
-  - [FastFrame](https://github.com/anurag-23werty/FastFrame): finds and safely rewrites slow pandas/NumPy code (`pip install fastframe-pandas`)
-  - [VulnGraph](https://github.com/anurag-23werty/VulnGraph): graph-aware vulnerability triage agent on FalkorDB ([live demo](https://vulngraph-oit9.onrender.com))
-- **F2 LOG:** about me and a timeline
-- **F3 STACK:** tools and languages
-- **F4 SHELL:** a small interactive shell. Try `help`, `projects`, `open fastframe`, `contact`.
+- **Hero:** torn paper notes with a few numbers that drift toward the middle as you scroll.
+- **Three things I hold to:** how I build, taped to the page.
+- **About:** a polaroid you can drag around, plus a strip of stickers.
+- **Things I've built:** each project is drawn as an object:
+  - [TourScout](https://github.com/anurag-23werty/TOURSCOUT) as a boarding pass: a LangGraph tour-planning agent with 7 MCP tools ([live](https://tourscout-lovat.vercel.app), [demo](https://youtu.be/-R0T7ygTeTs))
+  - Verdict as a receipt: AI-verified code escrow on PayPal ([demo](https://youtu.be/F7URCTkkZl4))
+  - [SQLYapper](https://github.com/anurag-23werty/SqlYapperr) as an index card: a text-to-SQL agent with an AST guard
+  - [LexRAG](https://github.com/anurag-23werty/LexRag) as a library card: cited RAG over Indian law ([live](https://lexrag-kn8r.onrender.com/))
+- **Also on my desk:** older builds.
+- **Toolbox:** sticky notes you can drag around a board.
+- **What I'm looking for:** tick the boxes to finish the sketch.
 
-Press `F1` to `F4` (or `1` to `4`) to jump between sections.
+## Adding my photo
+
+Drop a square photo named `me.jpg` next to `index.html`. The polaroid shows it automatically; without it, a drawn placeholder appears.
 
 ## Run locally
 
-It's a single static `index.html` with no build step:
+It's a single static `index.html` with self-hosted fonts (Bricolage Grotesque and Kalam, both under the SIL Open Font License). No build step:
 
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000
