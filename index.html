@@ -31,8 +31,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:1px solid var(--warm);outline-offset:4px}
 
 /* ---------- fixed stage ---------- */
-#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;opacity:0;transition:opacity 1.2s ease}
-#scene.ready{opacity:1}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .scrim{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;
   background:linear-gradient(to right,rgba(10,14,22,0) 20%,rgba(10,14,22,.75) 58%,var(--bg) 92%)}
 .glass-rail{position:fixed;top:-2px;right:-2px;bottom:-2px;width:min(680px,52vw);z-index:3;pointer-events:none;opacity:0;
@@ -445,9 +444,9 @@ const GROUPS = [
      sub:'Great Indian AI Internship Challenge', badges:['Speech','Benchmarking','Python'],
      body:'<p>A benchmark for speech recognition on noisy telephony audio, built for Gnani AI\'s Great Indian AI Internship Challenge.</p>',
      links:[['View code',GH+'ShorGul']]},
-    {id:'site', name:'This site — a 3D point-cloud bust built from one photo', num:'24k points', tags:['WebGL','Depth Anything'],
-     sub:'One HTML file', badges:['WebGL','Depth Anything','U²-Net','OpenCV','Vanilla JS'],
-     body:'<p>The figure behind this page is me, rebuilt from a single selfie. U²-Net cuts me out of the background, Depth Anything estimates how far each pixel is from the camera, and OpenCV picks <b>24,000 points</b>, packed densely along edges like the glasses, eyes and hairline. A small raw-WebGL shader draws them: the bust breathes, turns toward your cursor, turns to read the timeline, and loosens a little when you scroll fast.</p><p>No frameworks and no build step — the whole model ships as a 190 KB binary.</p>',
+    {id:'site', name:'This site — a little 3D me, built from primitives', num:'three.js', tags:['No build step'],
+     sub:'One HTML file + one module', badges:['three.js','WebGL','Vanilla JS','CSS'],
+     body:'<p>The figure in the background is me as a collectible toy, put together from spheres, capsules and extruded shapes in three.js: the hair, the clear lavender glasses, the mustache and the dotted chevron on my favourite tee (painted onto a canvas texture).</p><p>It is rigged with a few joints and animated in code: it breathes, blinks, follows your cursor with its eyes and head, waves when you arrive and when you reach the end, and every so often stops to think. As you scroll it walks you through the page, turning to read the résumé and stepping back behind the Works gallery.</p>',
      links:[['View code',GH+'PersonalPortfolio']]}
    ]}
 ];
@@ -522,97 +521,9 @@ addEventListener('keydown', e=>{ if(e.key==='Escape' && document.body.classList.
 const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target)} }),{rootMargin:'0px 0px -12% 0px'});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
-/* ================= 3D point-cloud bust (WebGL) ================= */
-const cv = document.getElementById('scene');
-const gl = cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
-const S = {yaw:0,pitch:0,ox:0,oy:0,scale:1,dim:1,yawT:0,pitchT:0,oxT:0,oyT:0,scaleT:1,dimT:1,intro:reduce?1:0,disp:0,dispT:0};
-let mx=0,my=0,smx=0,smy=0;
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
-if(gl){
-  const VS=`
-  attribute vec3 aPos; attribute vec3 aFrom; attribute vec2 aAttr; attribute float aSeed;
-  uniform vec2 uRes; uniform vec2 uCenter; uniform float uR,uYaw,uPitch,uTime,uIntro,uDisp,uDim,uPt;
-  varying float vA; varying float vWarm;
-  void main(){
-    float s=aSeed;
-    float t=clamp((uIntro-s*.4)/.6,0.,1.); t=t*t*(3.-2.*t);
-    vec3 p=mix(aFrom,aPos,t);
-    p.y*=1.+.006*sin(uTime*1.3);
-    p+=.0035*vec3(sin(uTime*1.7+s*40.),cos(uTime*1.3+s*31.),sin(uTime*1.1+s*17.));
-    vec3 dir=normalize(vec3(sin(s*91.7),cos(s*57.3),sin(s*23.1)+.35));
-    p+=dir*uDisp*(.12+s*.55);
-    float cy=cos(uYaw),sy=sin(uYaw); p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);
-    float cp=cos(uPitch),sp=sin(uPitch); p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
-    float persp=3./(3.+p.z);
-    vec2 sc=uCenter+vec2(p.x,-p.y)*uR*persp;
-    gl_Position=vec4(sc.x/uRes.x*2.-1.,1.-sc.y/uRes.y*2.,0.,1.);
-    float lum=aAttr.x, edge=aAttr.y;
-    float shade=clamp(1.1-p.z*1.3,.35,1.35);
-    float flick=.86+.14*sin(uTime*2.1+s*60.);
-    vA=clamp(.07+.5*lum+.5*edge,0.,1.)*shade*flick*uDim;
-    vWarm=smoothstep(.5,.85,edge);
-    gl_PointSize=(1.0+.9*lum+.6*edge)*persp*uPt;
-  }`;
-  const FS=`precision mediump float; varying float vA; varying float vWarm;
-  void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.15,d)*vA;
-    vec3 c=mix(vec3(.957,.945,.918),vec3(1.,.82,.64),vWarm); gl_FragColor=vec4(c*a,a); }`;
-  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(s));return s};
-  const prog=gl.createProgram(); gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog); gl.useProgram(prog);
-  const U={}; ['uRes','uCenter','uR','uYaw','uPitch','uTime','uIntro','uDisp','uDim','uPt'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
-  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  let count=0, DPR=1;
-  function size(){DPR=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;gl.viewport(0,0,cv.width,cv.height)}
-  size(); addEventListener('resize',size);
-  function buf(name,data,n){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)}
-  fetch('me-points.bin').then(r=>r.arrayBuffer()).then(ab=>{
-    const total=new DataView(ab).getUint32(0,true);
-    const pos16=new Int16Array(ab,4,total*3), attr8=new Uint8Array(ab,4+total*6,total*2);
-    const M=Math.min(total, innerWidth<640?9000:total), DUST=innerWidth<640?160:360, n=M+DUST;
-    const pos=new Float32Array(n*3), from=new Float32Array(n*3), attr=new Float32Array(n*2), seed=new Float32Array(n);
-    const ga=Math.PI*(3-Math.sqrt(5));
-    for(let i=0;i<M;i++){
-      pos[i*3]=pos16[i*3]/1e4; pos[i*3+1]=pos16[i*3+1]/1e4; pos[i*3+2]=pos16[i*3+2]/1e4;
-      attr[i*2]=attr8[i*2]/255; attr[i*2+1]=attr8[i*2+1]/255; seed[i]=Math.random();
-      const yy=1-2*(i+.5)/M, rr=Math.sqrt(1-yy*yy), th=ga*i;   // start as the old sphere
-      from[i*3]=Math.cos(th)*rr*.62; from[i*3+1]=yy*.56+.12; from[i*3+2]=Math.sin(th)*rr*.62;
-    }
-    for(let i=M;i<n;i++){ // a little ambient dust, so the space has depth
-      pos[i*3]=from[i*3]=(Math.random()-.5)*5; pos[i*3+1]=from[i*3+1]=(Math.random()-.5)*3.2; pos[i*3+2]=from[i*3+2]=Math.random()*2.6-1;
-      attr[i*2]=.12+Math.random()*.2; attr[i*2+1]=0; seed[i]=Math.random();
-    }
-    buf('aPos',pos,3); buf('aFrom',from,3); buf('aAttr',attr,2); buf('aSeed',seed,1);
-    count=n; cv.classList.add('ready');
-  }).catch(()=>{});
-  let lastY=scrollY, last=performance.now(), t0=last, running=true;
-  document.addEventListener('visibilitychange',()=>{running=!document.hidden; if(running){last=performance.now();requestAnimationFrame(frame)}});
-  function frame(now){
-    if(!running) return;
-    const dt=Math.min(50,now-last)/16.67; last=now;
-    const time=reduce?0:(now-t0)/1000;
-    if(count && S.intro<1) S.intro=Math.min(1,S.intro+.0105*dt);
-    const vel=Math.abs(scrollY-lastY)/innerHeight; lastY=scrollY;
-    S.dispT=reduce?0:Math.min(.32,vel*5);
-    smx+=(mx-smx)*.06*dt; smy+=(my-smy)*.06*dt;
-    const k=1-Math.pow(.94,dt), kd=1-Math.pow(S.dispT>S.disp?.7:.95,dt);
-    S.disp+=(S.dispT-S.disp)*kd;
-    for(const key of ['yaw','pitch','ox','oy','scale','dim']) S[key]+=(S[key+'T']-S[key])*k;
-    const sway=reduce?0:Math.sin(time*.35)*.07;
-    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
-    if(count){
-      const W=innerWidth,H=innerHeight;
-      gl.uniform2f(U.uRes,W,H);
-      gl.uniform2f(U.uCenter,W*(.5+S.ox),H*(.5+S.oy));
-      gl.uniform1f(U.uR,Math.min(H*.4,W*.6)*S.scale);
-      gl.uniform1f(U.uYaw,S.yaw+sway+smx*.7);
-      gl.uniform1f(U.uPitch,S.pitch+smy*.22);
-      gl.uniform1f(U.uTime,time); gl.uniform1f(U.uIntro,S.intro); gl.uniform1f(U.uDisp,S.disp);
-      gl.uniform1f(U.uDim,S.dim); gl.uniform1f(U.uPt,DPR*(W<640?1.15:1));
-      gl.drawArrays(gl.POINTS,0,count);
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
+/* ================= shared stage state (read by avatar.js) ================= */
+const S = window.__stage = {yawT:0,pitchT:0,oxT:0,oyT:0,scaleT:1,dimT:1,mx:0,my:0};
+addEventListener('pointermove',e=>{S.mx=e.clientX/innerWidth-.5;S.my=e.clientY/innerHeight-.5},{passive:true});
 
 /* ================= scroll choreography ================= */
 const scrim=document.querySelector('.scrim'), rail=document.querySelector('.glass-rail'), fog=document.querySelector('.stage-fog'), chrome=document.querySelector('.hero-chrome');
@@ -654,12 +565,12 @@ function onScroll(){
   // contact phase
   const cr=contact.getBoundingClientRect(), inContact=cr.top<vh*.55;
 
-  // drive the bust
-  const YAW=[.42,.3,.5,.08];
-  if(inContact){S.yawT=0;S.pitchT=.04;S.oxT=0;S.oyT=-.16;S.scaleT=.72;S.dimT=.95}
-  else if(inGallery){S.yawT=-.45+gp*.9;S.pitchT=-.04;S.oxT=0;S.oyT=.02;S.scaleT=1.05;S.dimT=.6}
-  else if(inResume>.3){S.yawT=mobile?0:(active>=0?YAW[active]:.35);S.pitchT=.02;S.oxT=mobile?0:-.2;S.oyT=.02;S.scaleT=mobile?.95:1;S.dimT=mobile?.5:1}
-  else {S.yawT=0;S.pitchT=0;S.oxT=0;S.oyT=-.03;S.scaleT=1;S.dimT=1}
+  // drive the figure
+  const YAW=[.55,.4,.6,.15];
+  if(inContact){S.yawT=0;S.oxT=0;S.oyT=-.17;S.scaleT=.62;S.dimT=1; if(!S.waved){S.waved=true; S.wave&&S.wave()}}
+  else if(inGallery){S.yawT=-.5+gp*1;S.oxT=0;S.oyT=0;S.scaleT=.95;S.dimT=.35}
+  else if(inResume>.3){S.yawT=mobile?0:(active>=0?YAW[active]:.45);S.oxT=mobile?0:-.22;S.oyT=0;S.scaleT=1;S.dimT=mobile?.45:1; S.waved=false}
+  else {S.yawT=0;S.oxT=0;S.oyT=-.07;S.scaleT=1;S.dimT=1; S.waved=false}
 }
 addEventListener('scroll',onScroll,{passive:true});
 addEventListener('resize',()=>{layoutGallery();onScroll()});
@@ -668,5 +579,6 @@ document.fonts&&document.fonts.ready.then(()=>{layoutGallery();onScroll()});
 layoutGallery();onScroll();
 })();
 </script>
+<script type="module" src="avatar.js"></script>
 </body>
 </html>
