@@ -1,11 +1,12 @@
 # Anurag Choudhury · portfolio
 
-My personal portfolio: a dark, cinematic one-pager with a hand-rolled 3D point cloud behind it. Live at **https://personal-portfolio-swart-pi-92.vercel.app**.
+My personal portfolio: a dark, cinematic one-pager with a live 3D point-cloud bust of me behind it, built from a single photo. Live at **https://personal-portfolio-swart-pi-92.vercel.app**.
 
 ## What's on it
 
-- **Hero:** "About Anurag" over a rotating particle "brain", framed by thin corner marks and meta labels.
-- **Résumé:** a timeline on the right. As each entry scrolls in, the point cloud on the left morphs into a new shape (neural net, torus, double helix, galaxy).
+- **The bust:** 24,000 points with real depth, made from `me.jpeg` (U²-Net cut-out + Depth Anything depth + OpenCV edge-weighted sampling) and drawn with a small raw-WebGL shader. It assembles on load, breathes, turns toward the cursor, turns to read the résumé, dims behind the Works gallery and loosens when you scroll fast. See [`tools/`](tools/README.md) to rebuild it from a new photo.
+- **Hero:** "About Anurag", framed by thin corner marks and meta labels.
+- **Résumé:** a timeline on the right while the bust watches from the left.
 - **Works:** a horizontal, scroll-driven gallery of four cards (AI Agents, Retrieval & Search, ML & Data, Tools & Shipping). Click any line to open a detail panel with the story, stack and links:
   - [TourScout](https://github.com/anurag-23werty/TOURSCOUT), Verdict, [SQLYapper](https://github.com/anurag-23werty/SqlYapperr)
   - [LexRAG](https://github.com/anurag-23werty/LexRag), [VulnGraph](https://github.com/anurag-23werty/VulnGraph), ResearchMind, CogneeMLPS
@@ -17,7 +18,7 @@ Projects live in the `GROUPS` array at the top of the script in `index.html`, so
 
 ## Photo
 
-`me.jpeg` appears in the "Now" timeline entry and the contact section. Replace the file to change it; if it's missing, those spots hide themselves.
+`me.jpeg` appears in the "Now" timeline entry and is the source of the 3D bust (`me-points.bin`).
 
 ## Run locally
 
